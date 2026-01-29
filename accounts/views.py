@@ -98,8 +98,9 @@ def dashboard(request):
         return render(request, 'accounts/dashboard.html', context)
 
 def DR_dashboard(request):
+    doctor = Doctor.objects.get(user=request.user)
     user_contacts = Contact.objects.all().filter(
-        user_id=request.user.id).order_by('-contact_date')
+    doctor=doctor).order_by('-contact_date')
     context = {"contacts": user_contacts}
     return render(request, 'accounts/DR_dashboard.html', context)
 

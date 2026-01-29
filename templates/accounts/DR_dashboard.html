@@ -62,7 +62,8 @@
                                 <th scope="col">ID</th>
                                 <th scope="col">Client name</th>
                                 <th scope="col">Contact Date</th>
-                                <th scope="col">Appointment Date & Time</th>
+                                <th scope="col">Appointment Time</th>
+                                <th scope="col">State</th>
                                 <th scope="col">Message</th>
                             </tr>
                             </thead>
@@ -71,7 +72,7 @@
                                 <tr>
                                     <td>{{ forloop.counter }}</td>
                                     <td>
-                                        <strong>{{ appointment.doctor.name | title }}</strong>
+                                        <strong>{{ appointment.user.username | title }}</strong>
                                     </td>
                                     <td>
                                         <span class="text-muted">{{ appointment.contact_date | date:"M d, Y" }}</span>
@@ -82,63 +83,33 @@
                                         <span class="text-muted">{{ appointment.appointment | date:"M d, Y" }}</span>
                                         <br>
                                         <small class="text-muted">{{ appointment.appointment | time:"g:i A" }}</small>
+                                    
                                     </td>
                                     <td>
-                                    {% if appointment.doctor.is_active %}
-                                        <span class="badge badge-success p-2">
-                                            <i class="fas fa-check-circle me-1"></i>Active
-                                        </span>
-                                    {% else %}
-                                        <span class="badge badge-secondary p-2">
-                                            <i class="fas fa-times-circle me-1"></i>Inactive
-                                        </span>
-                                        <br>
-                                        <small class="text-muted mt-1 d-block">
-                                            <i class="fas fa-info-circle me-1"></i>Doctor not active Now
-                                        </small>
-                                    {% endif %}
+                                    <button type="button"
+                                                class="status-toggle-btn {% if appointment.accept_appointment %}success{% else %}danger{% endif %}"
+                                                >
+                                            {% if appointment.accept_appointment %}
+                                                <i class="fas fa-toggle-on me-1"></i>Appointment accepted
+                                            {% else %}
+                                                <i class="fas fa-toggle-off me-1"></i>Pending Appointment
+                                            {% endif %}
+                                    </button>
                                     </td>
                                     <td>
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <a class="btn btn-outline-primary"
-                                                href="{% url 'doctors:doctor' appointment.doctor_id %}"
-                                                title="View job details">
-                                                <i class="fas fa-eye"></i> View
-                                            </a>&nbsp&nbsp
-                                        </div>
+                                        <button type="button"
+                                                    class="btn btn-sm btn-primary"
+                                                    data-toggle="modal"
+                                                    data-target="#messageModal{{ forloop.counter }}">
+                                                View Message
+                                        </button>
                                     </td>
                                 </tr>
                             {% endfor %}
                             </tbody>
                         </table>
                         </div>
-                        <!-- Summary Statistics -->
-                        <div class="row mt-4 g-3">
-                            <div class="col-md-4">
-                                <div class="card stat-card border-0 bg-light">
-                                    <div class="card-body text-center">
-                                        <h3 class="text-primary">{{ total_jobs }}</h3>
-                                        <p class="text-muted mb-0">Total Jobs Posted</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="card stat-card border-0 bg-light">
-                                    <div class="card-body text-center">
-                                        <h3 class="text-success">{{ active_jobs }}</h3>
-                                        <p class="text-muted mb-0">Active Jobs</p>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <div class="card stat-card border-0 bg-light">
-                                    <div class="card-body text-center">
-                                        <h3 class="text-info">{{ total_applicants }}</h3>
-                                        <p class="text-muted mb-0">Total Applicants</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        
                     {% else %}
                         <!-- State 2: Company info complete but NO job postings yet -->
                         <div class="ready-to-hire-card">
@@ -148,6 +119,35 @@
                         </div>
                     {% endif %}
                 </div>
+                <!-- Message Modals -->
+                {% for appointment in contacts %}
+                    <div class="modal fade"
+                        id="messageModal{{ forloop.counter }}"
+                        tabindex="-1"
+                        aria-labelledby="messageModalLabel{{ forloop.counter }}"
+                        aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" id="messageModalLabel{{ forloop.counter }}">Appointment Message</h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body">
+                                    {% if appointment.message %}
+                                        <p>{{ appointment.message }}</p>
+                                    {% else %}
+                                        <p class="text-muted">No message provided by the candidate.</p>
+                                    {% endif %}
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
             </div>
             </div>
         </section>    
